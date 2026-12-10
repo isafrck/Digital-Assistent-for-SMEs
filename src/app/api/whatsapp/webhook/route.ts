@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 /** Meta's verification handshake when you register the webhook URL. */
 export async function GET(req: NextRequest) {
   const e = env();
-  if (e.whatsappMode !== "cloud") return new NextResponse("WhatsApp is in fake mode", { status: 503 });
+  if (e.channel !== "whatsapp" || e.whatsappMode !== "cloud") return new NextResponse("WhatsApp is not the active channel", { status: 503 });
   const p = req.nextUrl.searchParams;
   if (!e.whatsappVerifyToken) {
     console.warn({ msg: "webhook verify: WHATSAPP_VERIFY_TOKEN is empty in .env (restart npm run dev after setting it)" });
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const e = env();
-  if (e.whatsappMode !== "cloud") return new NextResponse("WhatsApp is in fake mode", { status: 503 });
+  if (e.channel !== "whatsapp" || e.whatsappMode !== "cloud") return new NextResponse("WhatsApp is not the active channel", { status: 503 });
   const wa = e.whatsapp();
 
   // Signature first, on the raw body, before anything else.

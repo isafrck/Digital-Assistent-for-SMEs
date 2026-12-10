@@ -1,6 +1,7 @@
 import type { Channel } from "./channels/channel";
 import { FakeChannel } from "./channels/fake";
 import { WhatsAppChannel } from "./channels/whatsapp/client";
+import { TelegramChannel } from "./channels/telegram/client";
 import type { CoreDeps } from "./core/deps";
 import type { Repository } from "./data/repository";
 import { MemoryRepository } from "./data/memory";
@@ -26,7 +27,9 @@ async function build(): Promise<App> {
 
   let channel: Channel;
   let fake: FakeChannel | undefined;
-  if (e.whatsappMode === "cloud") {
+  if (e.channel === "telegram") {
+    channel = new TelegramChannel({ botToken: e.telegram().botToken, maxMediaBytes: e.maxMediaBytes });
+  } else if (e.whatsappMode === "cloud") {
     const w = e.whatsapp();
     channel = new WhatsAppChannel({ accessToken: w.accessToken, phoneNumberId: w.phoneNumberId, graphVersion: w.graphVersion, maxMediaBytes: e.maxMediaBytes });
   } else {
@@ -35,7 +38,8 @@ async function build(): Promise<App> {
 
   console.info({
     msg: "Isa started",
-    whatsapp: e.whatsappMode,
+    channel: e.channel,
+    whatsapp: e.channel === "telegram" ? "off" : e.whatsappMode,
     ai: e.aiMode === "claude" ? e.model : "mock",
     speech: e.speechMode,
     data: e.dataBackend,

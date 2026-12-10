@@ -4,6 +4,7 @@ import { z } from "zod";
 //
 // Every external piece has a stand-in, so the flow can be demoed with zero credentials:
 //   WHATSAPP_MODE  cloud | fake      (default fake: local simulator at /simulator)
+//   CHANNEL        whatsapp | telegram (default whatsapp). telegram ignores WHATSAPP_MODE and needs no Meta account
 //   AI_MODE        claude | mock     (default claude if ANTHROPIC_API_KEY is set)
 //   SPEECH_MODE    azure | whisper | mock (default azure if SPEECH_KEY+SPEECH_REGION, whisper if WHISPER_API_KEY, else mock)
 //   DATA_BACKEND   sheets | memory   (default sheets if SHEET_ID is set)
@@ -12,6 +13,10 @@ const blank = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefi
 const opt = z.preprocess(blank, z.string().trim().optional());
 
 const Schema = z.object({
+  CHANNEL: z.preprocess(blank, z.enum(["whatsapp", "telegram"]).default("whatsapp")),
+  TELEGRAM_BOT_TOKEN: opt,
+  TELEGRAM_WEBHOOK_SECRET: opt,
+
   WHATSAPP_MODE: z.preprocess(blank, z.enum(["cloud", "fake"]).default("fake")),
   WHATSAPP_ACCESS_TOKEN: opt,
   WHATSAPP_PHONE_NUMBER_ID: opt,
@@ -21,6 +26,7 @@ const Schema = z.object({
 
   AI_MODE: z.preprocess(blank, z.enum(["claude", "mock"]).optional()),
   ANTHROPIC_API_KEY: opt,
+  ANTHROPIC_WORKSPACE_ID: opt,
   ANTHROPIC_MODEL: z.preprocess(blank, z.string().default("claude-sonnet-5-5")),
 
   SPEECH_MODE: z.preprocess(blank, z.enum(["azure", "whisper", "mock"]).optional()),
@@ -54,11 +60,13 @@ function load() {
     return v;
   };
   return {
+    channel: raw.CHANNEL,
     whatsappMode: raw.WHATSAPP_MODE,
     aiMode: raw.AI_MODE ?? (raw.ANTHROPIC_API_KEY ? "claude" : "mock"),
     speechMode: raw.SPEECH_MODE ?? (raw.SPEECH_KEY && raw.SPEECH_REGION ? "azure" : raw.WHISPER_API_KEY ? "whisper" : "mock"),
     dataBackend: raw.DATA_BACKEND ?? (raw.SHEET_ID ? "sheets" : "memory"),
     model: raw.ANTHROPIC_MODEL,
+    anthropicWorkspaceId: raw.ANTHROPIC_WORKSPACE_ID,
     practiceName: raw.PRACTICE_NAME,
     timezone: raw.TIMEZONE,
     speechLanguage: raw.SPEECH_LANGUAGE ?? (raw.ISA_LANGUAGE === "de" ? "de-DE" : "en-US"),
@@ -76,6 +84,7 @@ function load() {
       verifyToken: need("WHATSAPP_VERIFY_TOKEN"),
       graphVersion: raw.WHATSAPP_GRAPH_VERSION,
     }),
+    telegram: () => ({ botToken: need("TELEGRAM_BOT_TOKEN"), webhookSecret: need("TELEGRAM_WEBHOOK_SECRET") }),
     azureSpeech: () => ({ key: need("SPEECH_KEY"), region: need("SPEECH_REGION") }),
     whisper: () => ({ apiKey: need("WHISPER_API_KEY"), baseUrl: raw.WHISPER_BASE_URL, model: raw.WHISPER_MODEL }),
     sheets: () => ({ sheetId: need("SHEET_ID"), serviceAccountJson: need("GOOGLE_SERVICE_ACCOUNT_JSON") }),

@@ -17,8 +17,15 @@ type ImageType = (typeof IMAGE_TYPES)[number];
 /** Claude turns a message into structured data. Output is validated by Zod. Claude has no tools. */
 export class ClaudeAi implements Ai {
   // 30 s timeout and 1 retry (CLAUDE.md). Reads ANTHROPIC_API_KEY from the environment.
-  private client = new Anthropic({ timeout: 30_000, maxRetries: 1 });
-  constructor(private env: Env) {}
+  private client: Anthropic;
+  constructor(private env: Env) {
+    // Keys that are not scoped to one workspace need the workspace id as a header.
+    this.client = new Anthropic({
+      timeout: 30_000,
+      maxRetries: 1,
+      ...(env.anthropicWorkspaceId ? { defaultHeaders: { "anthropic-workspace-id": env.anthropicWorkspaceId } } : {}),
+    });
+  }
 
   transcribe(audio: Buffer, mime: string) {
     return transcribe(audio, mime, this.env);

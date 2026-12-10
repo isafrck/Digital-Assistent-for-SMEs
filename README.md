@@ -83,6 +83,19 @@ Then in Meta: **WhatsApp → Configuration → Webhook → Edit**:
 
 The URL changes every time a quick tunnel restarts; update it in Meta then. Test: send "Hi" from a test phone, Isa answers with the help text. `npm run wa:send -- +49171... "Hi"` sends a message from the CLI (only within 24 h after that phone wrote to the test number).
 
+### Alternative: Telegram instead of WhatsApp (no Meta account needed)
+
+Same Isa logic, same buttons, same Sheet. Set `CHANNEL=telegram` in `.env`.
+
+1. In Telegram, message **@BotFather**, send `/newbot`, pick a name. Copy the token into `TELEGRAM_BOT_TOKEN`.
+2. Put any random string (letters, digits, `_`, `-`) into `TELEGRAM_WEBHOOK_SECRET`.
+3. Put the Telegram user id of each team member into `ALLOWED_PHONES`, e.g. `123456789:Clara,987654321:Lena` (message **@userinfobot** to see your own id).
+4. Restart `npm run dev`, start the tunnel (`npm run tunnel`), then register it:
+   `npm run telegram -- set https://<your-tunnel>.trycloudflare.com`
+5. Open your bot in Telegram, press Start, write "Hi". `npm run telegram -- info` shows delivery errors.
+
+The tunnel URL changes on every restart, so run step 4 again then. `npm run telegram -- me | set | info | delete`.
+
 ### 3. Google Sheet + service account
 
 1. https://console.cloud.google.com → new project → **APIs & Services → Enable APIs → Google Sheets API**.

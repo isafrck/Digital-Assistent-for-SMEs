@@ -13,6 +13,7 @@
     "tunnel:ngrok": "ngrok http 3000",
     "seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/seed-sheet.ts",
     "wa:send": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/wa-send-test.ts",
+    "telegram": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/telegram.ts",
     "sheet:check": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/sheet-check.ts"
   },
   "dependencies": {

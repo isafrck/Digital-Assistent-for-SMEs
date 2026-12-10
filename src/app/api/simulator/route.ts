@@ -19,7 +19,7 @@ const Send = z.object({
 });
 
 function disabled() {
-  return env().whatsappMode !== "fake";
+  return env().channel !== "whatsapp" || env().whatsappMode !== "fake";
 }
 
 export async function GET() {

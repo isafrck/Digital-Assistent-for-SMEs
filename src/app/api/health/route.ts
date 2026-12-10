@@ -8,7 +8,8 @@ export async function GET() {
   const e = env();
   return NextResponse.json({
     ok: true,
-    whatsapp: e.whatsappMode,
+    channel: e.channel,
+    whatsapp: e.channel === "telegram" ? "off" : e.whatsappMode,
     ai: e.aiMode === "claude" ? e.model : "mock",
     speech: e.speechMode,
     data: e.dataBackend,
