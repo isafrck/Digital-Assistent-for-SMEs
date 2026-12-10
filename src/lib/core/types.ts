@@ -50,7 +50,7 @@ export type ExtractInput =
   | { type: "image"; data: Buffer; mime: string; caption?: string }
   | { type: "pdf"; data: Buffer; caption?: string }
   | { type: "revise"; previous: Extraction; instruction: string };
-export type ExtractContext = { senderName: string; team: string[]; stockItems: string[]; now: Date };
+export type ExtractContext = { senderName: string; team: string[]; stockItems: string[]; now: Date; language: "en" | "de" };
 
 /** Runs a reminder later. The demo implementation is an in-process timer (lib/reminders.ts). */
 export interface Scheduler {

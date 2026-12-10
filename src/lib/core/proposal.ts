@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Extraction } from "../ai/schemas";
 import { findByName, inWindow } from "./allowlist";
-import { de } from "./messages.de";
+import { messages, type Lang } from "./messages";
 import { buildOrder } from "./orders";
 import { ProposalPayloadSchema, type ProposalPayload } from "./payload";
 import { addDays, localDate, zonedToDate } from "./time";
@@ -16,12 +16,14 @@ export type BuildContext = {
   now: Date;
   timezone: string;
   ttlHours: number;
+  lang: Lang;
 };
 
 /** Either a proposal to show with buttons, or a plain reply (nothing to confirm). */
 export type BuildResult = { proposal: Proposal } | { reply: string };
 
 export function buildProposal(x: Extraction, ctx: BuildContext): BuildResult {
+  const t = messages(ctx.lang);
   const base = {
     id: randomUUID().replace(/-/g, "").slice(0, 16),
     phone: ctx.sender.phone,
@@ -37,9 +39,9 @@ export function buildProposal(x: Extraction, ctx: BuildContext): BuildResult {
 
     case "supply_out": {
       const order = buildOrder(ctx.stock, x.stock_items);
-      if (!order) return { reply: de.stockNotFound(ctx.stock.map((s) => s.item)) };
+      if (!order) return { reply: t.stockNotFound(ctx.stock.map((s) => s.item)) };
       payload.order = order;
-      return { proposal: { ...base, kind: "order", summary: `Bestellung ${order.vendor}, ${order.totalEur.toFixed(2)} €`, payload } };
+      return { proposal: { ...base, kind: "order", summary: `Order ${order.vendor}, ${order.totalEur.toFixed(2)} EUR`, payload } };
     }
 
     case "absence": {
@@ -62,11 +64,11 @@ export function buildProposal(x: Extraction, ctx: BuildContext): BuildResult {
         x.uncertain_fields.push("due_at");
       }
       payload.remind = { phone: target.phone, name: target.name, text: x.reminder_text ?? x.summary, dueAt };
-      return { proposal: { ...base, kind: "reminder", summary: `Erinnerung ${target.name} ${dueAt}`, payload } };
+      return { proposal: { ...base, kind: "reminder", summary: `Reminder ${target.name} ${dueAt}`, payload } };
     }
 
     default:
-      return { reply: x.question ?? de.cannotDo };
+      return { reply: x.question ?? t.cannotDo };
   }
 }
 
@@ -75,7 +77,8 @@ export function payloadOf(p: Proposal): ProposalPayload {
 }
 
 /** The WhatsApp body for a proposal (≤ 1024 chars). */
-export function renderProposal(p: Proposal, ctx: { sender: Person; team: Person[]; now: Date; timezone: string }): string {
+export function renderProposal(p: Proposal, ctx: { sender: Person; team: Person[]; now: Date; timezone: string; lang: Lang }): string {
+  const t = messages(ctx.lang);
   const pl = payloadOf(p);
   const x = pl.extraction;
   const q = (f: string) => (x.uncertain_fields.includes(f) ? " (?)" : "");
@@ -83,23 +86,23 @@ export function renderProposal(p: Proposal, ctx: { sender: Person; team: Person[
   let body: string;
   switch (p.kind) {
     case "invoice":
-      body = de.proposalInvoice(x, q, transcript);
+      body = t.proposalInvoice(x, q, transcript);
       break;
     case "order":
-      body = de.proposalOrder(pl.order!);
+      body = t.proposalOrder(pl.order!);
       break;
     case "absence":
-      body = de.proposalAbsence(pl.person ?? ctx.sender.name, (pl.person ?? ctx.sender.name) === ctx.sender.name, x, q);
+      body = t.proposalAbsence(pl.person ?? ctx.sender.name, (pl.person ?? ctx.sender.name) === ctx.sender.name, x, q);
       break;
     case "reminder": {
       const r = pl.remind!;
-      body = de.proposalReminder(r, r.phone === ctx.sender.phone, q, transcript);
+      body = t.proposalReminder(r, r.phone === ctx.sender.phone, q, transcript);
       const target = ctx.team.find((t) => t.phone === r.phone);
       const due = zonedToDate(r.dueAt, ctx.timezone);
-      if (r.phone !== ctx.sender.phone && target && due && !inWindow(target, due)) body += `\n\n${de.reminderOutsideWindow(target.name)}`;
+      if (r.phone !== ctx.sender.phone && target && due && !inWindow(target, due)) body += `\n\n${t.reminderOutsideWindow(target.name)}`;
       break;
     }
   }
-  if (x.uncertain_fields.length) body += `\n\n${de.uncertainHint}`;
+  if (x.uncertain_fields.length) body += `\n\n${t.uncertainHint}`;
   return body.slice(0, 1024);
 }

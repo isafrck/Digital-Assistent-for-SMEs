@@ -26,7 +26,7 @@ const Schema = z.object({
   SPEECH_MODE: z.preprocess(blank, z.enum(["azure", "whisper", "mock"]).optional()),
   SPEECH_KEY: opt,
   SPEECH_REGION: opt,
-  SPEECH_LANGUAGE: z.preprocess(blank, z.string().default("de-DE")),
+  SPEECH_LANGUAGE: opt, // default follows ISA_LANGUAGE (en-US / de-DE)
   WHISPER_API_KEY: opt,
   WHISPER_BASE_URL: z.preprocess(blank, z.string().default("https://api.openai.com/v1")),
   WHISPER_MODEL: z.preprocess(blank, z.string().default("whisper-1")),
@@ -36,6 +36,7 @@ const Schema = z.object({
   SHEET_ID: opt,
 
   ALLOWED_PHONES: opt,
+  ISA_LANGUAGE: z.preprocess(blank, z.enum(["en", "de"]).default("en")),
   APPROVAL_BUTTONS: z.preprocess(blank, z.enum(["2", "3"]).default("3")),
   PRACTICE_NAME: z.preprocess(blank, z.string().default("Isarbrook Dental")),
   TIMEZONE: z.preprocess(blank, z.string().default("Europe/Berlin")),
@@ -60,10 +61,11 @@ function load() {
     model: raw.ANTHROPIC_MODEL,
     practiceName: raw.PRACTICE_NAME,
     timezone: raw.TIMEZONE,
-    speechLanguage: raw.SPEECH_LANGUAGE,
+    speechLanguage: raw.SPEECH_LANGUAGE ?? (raw.ISA_LANGUAGE === "de" ? "de-DE" : "en-US"),
     proposalTtlHours: raw.PROPOSAL_TTL_HOURS,
     maxMediaBytes: raw.MAX_MEDIA_MB * 1024 * 1024,
     allowedPhones: raw.ALLOWED_PHONES,
+    language: raw.ISA_LANGUAGE,
     approvalButtons: (raw.APPROVAL_BUTTONS === "2" ? 2 : 3) as 2 | 3,
     whatsapp: () => ({
       accessToken: need("WHATSAPP_ACCESS_TOKEN"),

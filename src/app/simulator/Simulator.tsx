@@ -22,11 +22,11 @@ type State = {
 };
 
 const SAMPLES = [
-  { label: "„Klopapier ist alle“", text: "Klopapier ist alle" },
-  { label: "„Hab Fieber, komme morgen nicht“", text: "Hab Fieber, komme morgen nicht" },
-  { label: "„Erinnere mich um 12, das Labor anzurufen“", text: "Erinnere mich um 12, das Labor anzurufen" },
-  { label: "„Hallo“", text: "Hallo" },
-  { label: "„Stau, komme 20 Min. später“", text: "Stau, ich komme 20 Minuten später" },
+  { label: "“We're out of toilet paper”", text: "We're out of toilet paper" },
+  { label: "“Got a fever, won't make it tomorrow”", text: "Got a fever, won't make it tomorrow" },
+  { label: "“Remind me at 12 to call the lab”", text: "Remind me at 12 to call the lab" },
+  { label: "“Hi”", text: "Hi" },
+  { label: "“Stuck in traffic, 20 min late”", text: "Stuck in traffic, running 20 minutes late" },
 ];
 
 const bold = (s: string) =>
@@ -97,7 +97,7 @@ export function Simulator() {
     </header>
     <div style={{ display: "grid", gridTemplateColumns: "minmax(360px, 460px) 1fr", gap: 24, padding: 24, maxWidth: 1400, margin: "0 auto" }}>
       <section>
-        <h2 style={{ margin: "0 0 12px", fontSize: 22 }}>WhatsApp-Simulator</h2>
+        <h2 style={{ margin: "0 0 12px", fontSize: 22 }}>WhatsApp simulator</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
           {state?.people.map((p) => {
             const unread = state.sent.filter((s) => s.to === p.phone).length;
@@ -108,13 +108,13 @@ export function Simulator() {
             );
           })}
           <button onClick={() => setPhone("4917699999999")} style={{ ...chip, background: phone === "4917699999999" ? "var(--coral)" : "#fff", color: phone === "4917699999999" ? "#fff" : "var(--coral-text)" }}>
-            Fremde Nummer
+            Unknown number
           </button>
         </div>
 
         <div style={{ background: "var(--aqua-mist)", borderRadius: "var(--radius-card)", height: 520, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
           <div style={{ textAlign: "center", fontSize: 13, color: "var(--deep-lagoon)", opacity: 0.7 }}>
-            Chat mit Isa · du bist <b>{me?.name ?? "eine unbekannte Nummer"}</b>
+            Chat with Isa · you are <b>{me?.name ?? "an unknown number"}</b>
           </div>
           {chat.map((m, i) =>
             m.mine ? (
@@ -149,21 +149,21 @@ export function Simulator() {
           }}
           style={{ display: "flex", gap: 6, marginTop: 8 }}
         >
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Nachricht…" style={{ flex: 1, minHeight: 44, padding: "0 16px", borderRadius: 999, border: "1px solid var(--mint)", font: "inherit" }} />
-          <button disabled={busy} style={btnMain}>Senden</button>
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message…" style={{ flex: 1, minHeight: 44, padding: "0 16px", borderRadius: 999, border: "1px solid var(--mint)", font: "inherit" }} />
+          <button disabled={busy} style={btnMain}>Send</button>
         </form>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-          <button style={chip} disabled={busy} onClick={() => sendFixture("/fixtures/invoice-alpenmed.png", "[Foto] Alpenmed-Rechnung")}>Foto: Alpenmed-Rechnung</button>
-          <button style={chip} disabled={busy} onClick={() => sendFixture("/fixtures/invoice-injection.png", "[Foto] Labor-Rechnung (Prompt-Injection)", "Laborrechnung")}>Foto: Injection-Rechnung</button>
-          <button style={chip} disabled={busy} onClick={() => fileRef.current?.click()}>Eigene Datei</button>
+          <button style={chip} disabled={busy} onClick={() => sendFixture("/fixtures/invoice-alpenmed.png", "[Photo] Alpenmed invoice")}>Photo: Alpenmed invoice</button>
+          <button style={chip} disabled={busy} onClick={() => sendFixture("/fixtures/invoice-injection.png", "[Photo] Lab invoice (prompt injection)", "lab invoice")}>Photo: injection invoice</button>
+          <button style={chip} disabled={busy} onClick={() => fileRef.current?.click()}>Own file</button>
           <button
             style={chip}
             disabled={busy}
-            onClick={() => sendFile(new Blob([new Uint8Array(64)], { type: "audio/ogg" }), "audio/ogg", "[Sprachnachricht 0:04]")}
+            onClick={() => sendFile(new Blob([new Uint8Array(64)], { type: "audio/ogg" }), "audio/ogg", "[Voice message 0:04]")}
             title="Sends a dummy OGG. With SPEECH_MODE=mock the transcript is a fixed sample sentence."
           >
-            Sprachnachricht
+            Voice message
           </button>
           {SAMPLES.map((s) => (
             <button key={s.text} style={chip} disabled={busy} onClick={() => send({ text: s.text }, s.text)}>{s.label}</button>
@@ -175,7 +175,7 @@ export function Simulator() {
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) sendFile(f, f.type || "application/octet-stream", `[Datei] ${f.name}`);
+              if (f) sendFile(f, f.type || "application/octet-stream", `[File] ${f.name}`);
               e.target.value = "";
             }}
           />
@@ -202,7 +202,7 @@ export function Simulator() {
 }
 
 function Table({ rows, cols }: { rows: object[]; cols: string[] }) {
-  if (!rows.length) return <p style={{ color: "#777" }}>(leer)</p>;
+  if (!rows.length) return <p style={{ color: "#777" }}>(empty)</p>;
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ borderCollapse: "collapse", fontSize: 13, background: "#fff", width: "100%", borderRadius: 12, overflow: "hidden" }}>

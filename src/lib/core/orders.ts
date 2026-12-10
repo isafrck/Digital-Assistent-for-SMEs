@@ -1,4 +1,5 @@
 import type { OrderLine, StockItem } from "./types";
+import type { Eta } from "./messages";
 
 // Flow B: the order is built by code from the stock tab, never by the model.
 // Quantity = reorder level - on hand (at least 1). Prices come from the sheet.
@@ -28,6 +29,7 @@ export function buildOrder(stock: StockItem[], itemNames: string[]) {
   const totalEur = Math.round(lines.reduce((sum, l) => sum + l.qty * l.priceEur, 0) * 100) / 100;
   const vendor = [...vendors].join(" + ");
   // [GUESS] ETA text for the simulated order.
-  const eta = [...vendors].every((v) => v.toLowerCase() === "flink") ? "45 Minuten" : "1–2 Werktage";
+  // eta is a key; messages.ts turns it into words.
+  const eta: Eta = [...vendors].every((v) => v.toLowerCase() === "flink") ? "45min" : "1-2days";
   return { vendor, eta, totalEur, lines };
 }

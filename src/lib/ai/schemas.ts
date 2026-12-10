@@ -12,12 +12,12 @@ export const ExtractionSchema = z.object({
   kind: AiKind.describe(
     "invoice = invoice/receipt photo or PDF; supply_out = something in the practice ran out or is low; absence = a team member is sick/late/off; reminder = remind someone at a time; other = none of these",
   ),
-  summary: z.string().describe("One short German line the sender can check at a glance, max 80 chars"),
+  summary: z.string().describe("One short line the sender can check at a glance, max 80 chars"),
 
   // invoice
   date: z.string().nullable().describe("invoice: date YYYY-MM-DD"),
   vendor: z.string().nullable().describe("invoice: supplier or shop name"),
-  description: z.string().nullable().describe("invoice: what was bought, short, German"),
+  description: z.string().nullable().describe("invoice: what was bought, short"),
   amount_eur: z.number().nullable().describe("invoice: total gross amount in EUR"),
   vat_eur: z.number().nullable().describe("invoice: VAT amount in EUR if printed"),
   category: z
@@ -35,12 +35,12 @@ export const ExtractionSchema = z.object({
   to: z.string().nullable().describe("absence: last day YYYY-MM-DD"),
 
   // reminder
-  reminder_text: z.string().nullable().describe("reminder: what to remind about, short German imperative"),
+  reminder_text: z.string().nullable().describe("reminder: what to remind about, short imperative"),
   due_at: z.string().nullable().describe("reminder: local date-time YYYY-MM-DDTHH:mm"),
   for_person: z.string().nullable().describe("reminder: first name of who should be reminded; null = the sender"),
 
   uncertain_fields: z.array(z.string()).describe("Names of fields you could not read or are unsure about"),
-  question: z.string().nullable().describe("other: one short friendly German question back to the sender"),
+  question: z.string().nullable().describe("other: one short friendly question back to the sender"),
 });
 
 export type Extraction = z.infer<typeof ExtractionSchema>;

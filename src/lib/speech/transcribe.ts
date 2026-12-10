@@ -11,7 +11,9 @@ export async function transcribe(audio: Buffer, mime: string, env: Env): Promise
     case "whisper":
       return whisper(audio, mime, env);
     default:
-      return "Erinnere mich um 12, das Labor wegen der Krone für Freitag anzurufen.";
+      return env.language === "de"
+        ? "Erinnere mich um 12, das Labor wegen der Krone für Freitag anzurufen."
+        : "Remind me at 12 to call the lab about the crown for Friday.";
   }
 }
 

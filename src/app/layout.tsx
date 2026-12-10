@@ -5,7 +5,7 @@ export const metadata = { title: "isa · Your dental team assistant" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="de">
+    <html lang="en">
       <head>
         {/* Isa design guide fonts: Nunito (titles), Inter (body), Fraunces italic (brand line) */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -47,7 +47,7 @@ async function build(): Promise<App> {
       channel,
       ai: createAi(e),
       scheduler: new TimerScheduler(),
-      config: { timezone: e.timezone, proposalTtlHours: e.proposalTtlHours, maxMediaBytes: e.maxMediaBytes, allowedPhones: e.allowedPhones, approvalButtons: e.approvalButtons },
+      config: { timezone: e.timezone, proposalTtlHours: e.proposalTtlHours, maxMediaBytes: e.maxMediaBytes, allowedPhones: e.allowedPhones, approvalButtons: e.approvalButtons, language: e.language },
     },
     fake,
     memory,

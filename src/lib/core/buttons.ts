@@ -1,5 +1,5 @@
 import type { ReplyButton } from "../channels/channel";
-import { de } from "./messages.de";
+import { messages, type Lang } from "./messages";
 
 export const ACTIONS = ["confirm", "change", "discard"] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -12,10 +12,11 @@ export function parseButtonId(id: string): { proposalId: string; action: Action 
 }
 
 /**
- * "Bestätigen" is always first (the one main action). With count = 2 (design guide), "Verwerfen" is
- * offered as text after "Ändern"; typing "nein" / "verwerfen" always works, and the discard id stays valid.
+ * "Confirm" is always first (the one main action). With count = 2 (design guide), "Discard" is
+ * offered as text after "Change"; typing "no" / "discard" always works, and the discard id stays valid.
  * Switch with APPROVAL_BUTTONS=2|3.
  */
-export function proposalButtons(proposalId: string, count: 2 | 3 = 3): ReplyButton[] {
-  return ACTIONS.slice(0, count).map((a) => ({ id: buttonId(proposalId, a), title: de.buttons[a] }));
+export function proposalButtons(proposalId: string, count: 2 | 3 = 3, lang: Lang = "en"): ReplyButton[] {
+  const t = messages(lang);
+  return ACTIONS.slice(0, count).map((a) => ({ id: buttonId(proposalId, a), title: t.buttons[a] }));
 }

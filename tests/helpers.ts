@@ -19,11 +19,11 @@ export class ManualScheduler implements Scheduler {
   }
 }
 
-export function setup() {
+export function setup(lang: "en" | "de" = "en") {
   const repo = new MemoryRepository();
   const channel = new FakeChannel();
   const scheduler = new ManualScheduler();
-  const deps: CoreDeps = { repo, channel, ai: new MockAi(), scheduler, now: () => NOW };
+  const deps: CoreDeps = { repo, channel, ai: new MockAi("Europe/Berlin", lang), scheduler, now: () => NOW };
   let n = 0;
   const id = () => `wamid.${++n}`;
   const at = NOW.toISOString();
