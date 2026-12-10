@@ -1,0 +1,24 @@
+/* Isa design guide tokens (10 Dec 2026). */
+:root {
+  --isar-teal: #2f8f8b;
+  --teal-button: #287f7b; /* accessible fill */
+  --deep-lagoon: #1e3d45;
+  --apricot: #f4a988;
+  --mint: #9fdcc8;
+  --porcelain: #f6faf9;
+  --aqua-mist: #e8f3f1;
+  --coral: #e06c6c;
+  --coral-text: #d95f5f;
+  --radius-card: 18px;
+  --radius-control: 12px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--porcelain);
+  color: var(--deep-lagoon);
+  font: 400 15px/1.45 Inter, system-ui, sans-serif;
+}
+h1, h2, h3 { font-family: Nunito, system-ui, sans-serif; font-weight: 800; margin: 0; }
+a { color: var(--isar-teal); }
+code { background: var(--aqua-mist); padding: 1px 6px; border-radius: 6px; }
