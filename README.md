@@ -86,10 +86,10 @@ The URL changes every time a quick tunnel restarts; update it in Meta then. Test
 ### 3. Google Sheet + service account
 
 1. https://console.cloud.google.com → new project → **APIs & Services → Enable APIs → Google Sheets API**.
-2. **IAM & Admin → Service Accounts → Create** (no roles needed) → **Keys → Add key → JSON**. Put the JSON on one line into `GOOGLE_SERVICE_ACCOUNT_JSON` (or base64 it). Never commit it.
+2. **IAM & Admin → Service Accounts → Create** (no roles needed) → **Keys → Add key → JSON**. Put the whole JSON **on one line, in single quotes** into `GOOGLE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}'`. No base64 needed (base64 also works). On Vercel, paste the raw JSON as the value of the env var (no quotes). Never commit the key file or `.env`; keep the key file listed in `.gitignore` or delete it once it is in `.env`.
 3. Create an empty Google Sheet. **Share** it with the service account's `client_email` as **Editor**, and with the team. Never "anyone with the link".
 4. `SHEET_ID` = the long id in the sheet URL. `DATA_BACKEND=sheets`.
-5. `npm run seed` creates the tabs `people, proposals, entries, stock, audit, wa_events` with headers and the Isarbrook demo data (fake phone numbers). **Replace the phone numbers in `people` with the real test phones** by hand (format `+4917...`), or set `ALLOWED_PHONES`.
+5. `npm run sheet:check` tests the connection (read only). `npm run seed` creates the tabs `people, proposals, entries, stock, audit, wa_events` with headers and the Isarbrook demo data (fake phone numbers). **Replace the phone numbers in `people` with the real test phones** by hand (format `+4917...`), or set `ALLOWED_PHONES`.
 
 ### 4. Claude
 

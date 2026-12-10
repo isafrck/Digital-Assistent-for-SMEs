@@ -67,6 +67,8 @@ function load() {
     allowedPhones: raw.ALLOWED_PHONES,
     language: raw.ISA_LANGUAGE,
     approvalButtons: (raw.APPROVAL_BUTTONS === "2" ? 2 : 3) as 2 | 3,
+    /** Only the handshake needs this, so it works before the other WhatsApp values are filled in. */
+    whatsappVerifyToken: raw.WHATSAPP_VERIFY_TOKEN ?? "",
     whatsapp: () => ({
       accessToken: need("WHATSAPP_ACCESS_TOKEN"),
       phoneNumberId: need("WHATSAPP_PHONE_NUMBER_ID"),

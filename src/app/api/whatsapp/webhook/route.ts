@@ -14,9 +14,15 @@ export async function GET(req: NextRequest) {
   const e = env();
   if (e.whatsappMode !== "cloud") return new NextResponse("WhatsApp is in fake mode", { status: 503 });
   const p = req.nextUrl.searchParams;
-  if (p.get("hub.mode") === "subscribe" && p.get("hub.verify_token") === e.whatsapp().verifyToken) {
+  if (!e.whatsappVerifyToken) {
+    console.warn({ msg: "webhook verify: WHATSAPP_VERIFY_TOKEN is empty in .env (restart npm run dev after setting it)" });
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+  if (p.get("hub.mode") === "subscribe" && p.get("hub.verify_token") === e.whatsappVerifyToken) {
+    console.info({ msg: "webhook verify: ok" });
     return new NextResponse(p.get("hub.challenge") ?? "", { status: 200, headers: { "Content-Type": "text/plain" } });
   }
+  console.warn({ msg: "webhook verify: token does not match WHATSAPP_VERIFY_TOKEN" });
   return new NextResponse("Forbidden", { status: 403 });
 }
 
@@ -28,7 +34,7 @@ export async function POST(req: NextRequest) {
   // Signature first, on the raw body, before anything else.
   const raw = await req.text();
   if (!verifySignature(raw, req.headers.get("x-hub-signature-256"), wa.appSecret)) {
-    console.warn({ msg: "webhook: bad signature" });
+    console.warn("[webhook] signature FAILED: check WHATSAPP_APP_SECRET (App settings > Basic), then restart npm run dev");
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
@@ -38,7 +44,14 @@ export async function POST(req: NextRequest) {
   } catch {
     return new NextResponse("Bad Request", { status: 400 });
   }
-  const { messages, statuses } = parseWebhook(body, wa.phoneNumberId);
+  const { messages, statuses, invalid, otherNumberIds } = parseWebhook(body, wa.phoneNumberId);
+  console.info(
+    `[webhook] signature ok, ${messages.length} message(s), ${statuses.length} status update(s)` +
+      (invalid ? ", payload not a WhatsApp message event (ignored)" : "") +
+      (otherNumberIds.length
+        ? `, IGNORED events for phone_number_id ${otherNumberIds.join(",")} (ours is ...${wa.phoneNumberId.slice(-4)}; dashboard "Test" events use a fake id)`
+        : ""),
+  );
 
   // Answer Meta right away; do the work after the response (Meta retries slow webhooks).
   after(async () => {
@@ -51,9 +64,10 @@ export async function POST(req: NextRequest) {
     }
     for (const m of messages) {
       try {
+        console.info(`[webhook] from ${maskPhone(m.from)}: ${m.kind}`);
         await intake(m, app.deps);
       } catch (err) {
-        console.error({ msg: "webhook: intake crashed", from: maskPhone(m.from), error: (err as Error).message.slice(0, 200) });
+        console.error(`[webhook] intake CRASHED for ${maskPhone(m.from)}: ${(err as Error).message.slice(0, 300)}`);
       }
     }
   });

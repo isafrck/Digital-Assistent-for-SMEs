@@ -19,18 +19,19 @@ export async function intake(msg: Inbound, deps: CoreDeps): Promise<void> {
   const t = messages(c.language);
 
   // 1. Duplicate delivery? Meta retries webhooks. Handle each wamid once.
-  if (await repo.seen.has(msg.wamid)) return;
+  if (await repo.seen.has(msg.wamid)) return console.info("[isa] duplicate delivery, skipped");
   await repo.seen.add(msg.wamid);
 
   // 2. Allow-list. Unknown number: one polite refusal (per day), no AI call, only an audit line.
   const sender = await findPerson(repo, msg.from, c.allowedPhones);
   if (!sender) {
+    console.warn(`[isa] sender ...${msg.from.slice(-4)} is NOT on the allow-list (people tab or ALLOWED_PHONES): sending one refusal`);
     await audit(repo, msg.from, "refused", undefined, "not on allow-list");
     const day = nowOf(deps).toISOString().slice(0, 10);
     const key = `refused:${msg.from}:${day}`;
     if (!(await repo.seen.has(key))) {
       await repo.seen.add(key);
-      await channel.sendText(msg.from, t.unknownNumber).catch(() => {});
+      await channel.sendText(msg.from, t.unknownNumber).catch((e) => console.error(`[isa] refusal not sent: ${(e as Error).message}`));
     }
     return;
   }
@@ -40,6 +41,7 @@ export async function intake(msg: Inbound, deps: CoreDeps): Promise<void> {
   sender.lastInboundAt = at;
   channel.markRead?.(msg.wamid).catch(() => {});
   await audit(repo, sender.phone, "received", undefined, msg.kind);
+  console.info(`[isa] sender allowed: ${sender.name}`);
 
   try {
     if (msg.kind === "button") return await decide(msg, deps);

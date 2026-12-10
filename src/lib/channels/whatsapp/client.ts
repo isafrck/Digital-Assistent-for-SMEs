@@ -21,8 +21,11 @@ export class WhatsAppChannel implements Channel {
     if (!res.ok) {
       // Graph error code/message only; never the token or the message body.
       const err = (await res.json().catch(() => ({}))) as { error?: { code?: number; message?: string } };
-      throw new Error(`WhatsApp send failed: HTTP ${res.status} ${err.error?.code ?? ""} ${err.error?.message?.slice(0, 160) ?? ""}`);
+      const e = new Error(`WhatsApp send failed: HTTP ${res.status} ${err.error?.code ?? ""} ${err.error?.message?.slice(0, 160) ?? ""}`);
+      console.error(`[whatsapp] ${e.message}` + (err.error?.code === 131030 ? " (add this phone as a test recipient in Meta API Setup)" : ""));
+      throw e;
     }
+    console.info(`[whatsapp] sent ${String(body.type)} to ...${String(body.to).slice(-4)}`);
   }
 
   async sendText(to: string, text: string) {

@@ -53,15 +53,21 @@ export type StatusUpdate = { wamid: string; status: string; recipient: string; e
 const digits = (p: string) => p.replace(/[^\d]/g, "");
 
 /** Webhook body -> channel-neutral Inbound[] + delivery statuses. Events for another phone_number_id are dropped. */
-export function parseWebhook(body: unknown, ourPhoneNumberId: string): { messages: Inbound[]; statuses: StatusUpdate[] } {
+export type ParsedWebhook = { messages: Inbound[]; statuses: StatusUpdate[]; invalid?: boolean; otherNumberIds: string[] };
+
+export function parseWebhook(body: unknown, ourPhoneNumberId: string): ParsedWebhook {
   const parsed = Payload.safeParse(body);
-  if (!parsed.success || parsed.data.object !== "whatsapp_business_account") return { messages: [], statuses: [] };
+  if (!parsed.success || parsed.data.object !== "whatsapp_business_account") return { messages: [], statuses: [], invalid: true, otherNumberIds: [] };
+  const otherNumberIds: string[] = [];
 
   const messages: Inbound[] = [];
   const statuses: StatusUpdate[] = [];
   for (const entry of parsed.data.entry) {
     for (const { value: v } of entry.changes) {
-      if (!v.metadata || v.metadata.phone_number_id !== ourPhoneNumberId) continue;
+      if (!v.metadata || v.metadata.phone_number_id !== ourPhoneNumberId) {
+        otherNumberIds.push(v.metadata?.phone_number_id ?? "none");
+        continue;
+      }
       for (const s of v.statuses ?? []) {
         statuses.push({
           wamid: s.id,
@@ -82,5 +88,5 @@ export function parseWebhook(body: unknown, ourPhoneNumberId: string): { message
       }
     }
   }
-  return { messages, statuses };
+  return { messages, statuses, otherNumberIds };
 }

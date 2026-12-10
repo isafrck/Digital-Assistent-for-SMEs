@@ -43,7 +43,7 @@ export function parseServiceAccount(raw: string): { client_email: string; privat
 
 export function sheetsClient(serviceAccountJson: string): sheets_v4.Sheets {
   const credentials = parseServiceAccount(serviceAccountJson);
-  const authClient = new gauth.GoogleAuth({ credentials, scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
+  const authClient = new gauth.JWT({ email: credentials.client_email, key: credentials.private_key, scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
   return sheetsApi({ version: "v4", auth: authClient });
 }
 

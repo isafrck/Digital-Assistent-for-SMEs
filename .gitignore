@@ -8,3 +8,4 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 AGENTS.md
+/isa-demo-517314-df5ab90b0d07.json
